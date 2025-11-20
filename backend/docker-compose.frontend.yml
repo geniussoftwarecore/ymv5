@@ -1,0 +1,36 @@
+# ============================================================================
+# Docker Compose - Optional Frontend Service
+# Use this file if you want to run Flutter Web inside Docker
+# Command: docker-compose -f docker-compose.yml -f docker-compose.frontend.yml up -d
+# ============================================================================
+
+services:
+  # Flutter Frontend (Optional - runs Flutter Web on port 8080)
+  flutter_web:
+    build:
+      context: ../frontend/yaman_hybrid_flutter_app
+      dockerfile: Dockerfile
+    container_name: yaman_flutter_web
+    ports:
+      - "8080:80"
+    depends_on:
+      - user_management
+      - service_catalog
+      - work_order_management
+      - chat
+      - ai_chatbot
+      - reporting
+      - notifications
+    networks:
+      - yaman_network
+    # Optional: Add environment variable for backend URL
+    environment:
+      - BACKEND_URL=http://api_gateway:80
+    # Restart policy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
